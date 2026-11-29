@@ -23,6 +23,8 @@ import {
   isSs31OrderItem,
   isDsipOrderItem,
   isBpc157OrderItem,
+  isKpvOrderItem,
+  isTb500OrderItem,
   isGhkcOrderItem,
   isCjcIpamorelinOrderItem,
   isNadPlusOrderItem,
@@ -306,6 +308,8 @@ async function sendOrderConfirmationEmail(
   const includesMotsc = order.items.some(isMotscOrderItem);
   const includesNadPlus = order.items.some(isNadPlusOrderItem);
   const includesBpc157 = order.items.some(isBpc157OrderItem);
+  const includesKpv = order.items.some(isKpvOrderItem);
+  const includesTb500 = order.items.some(isTb500OrderItem);
   const includesGhkc = order.items.some(isGhkcOrderItem);
   const includesEpithalon = order.items.some(isEpithalonOrderItem);
   const includesSs31 = order.items.some(isSs31OrderItem);
@@ -328,6 +332,8 @@ async function sendOrderConfirmationEmail(
     includesEpithalon,
     includesSs31,
     includesDsip,
+    includesKpv,
+    includesTb500,
   );
   const resendWindow = Math.floor(Date.now() / (5 * 60 * 1000));
   const idempotencyKey = options.resend

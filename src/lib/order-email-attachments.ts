@@ -44,6 +44,22 @@ const BPC157_PATH = path.join(
   "email-attachments",
   BPC157_FILENAME,
 );
+const KPV_FILENAME = "KPV.pdf";
+const KPV_PATH = path.join(
+  process.cwd(),
+  "src",
+  "assets",
+  "email-attachments",
+  KPV_FILENAME,
+);
+const TB500_FILENAME = "TB-500.pdf";
+const TB500_PATH = path.join(
+  process.cwd(),
+  "src",
+  "assets",
+  "email-attachments",
+  TB500_FILENAME,
+);
 const GHKCU_FILENAME = "GHK-Cu (Copper Peptide Complex) Peptide.pdf";
 const GHKCU_PATH = path.join(
   process.cwd(),
@@ -90,6 +106,8 @@ let cjcIpamorelinContent: Promise<Buffer> | undefined;
 let motscContent: Promise<Buffer> | undefined;
 let nadPlusContent: Promise<Buffer> | undefined;
 let bpc157Content: Promise<Buffer> | undefined;
+let kpvContent: Promise<Buffer> | undefined;
+let tb500Content: Promise<Buffer> | undefined;
 let ghkCuContent: Promise<Buffer> | undefined;
 let epithalonContent: Promise<Buffer> | undefined;
 let ss31Content: Promise<Buffer> | undefined;
@@ -152,7 +170,38 @@ export function isBpc157OrderItem(item: { productName: string; sku: string }) {
 }
 
 export function isBpc157Product(product: { slug: string; name: string }) {
-  return /\bbpc[-\s]?157\b/i.test(`${product.slug} ${product.name}`);
+  return (
+    product.slug.trim().toLowerCase() === "bpc-157" ||
+    /^bpc[-\s]?157(?:\s+\d+(?:\.\d+)?\s*mg)?$/i.test(product.name.trim())
+  );
+}
+
+export function isKpvOrderItem(item: { productName: string; sku: string }) {
+  return (
+    isKpvProduct({ name: item.productName, slug: "" }) ||
+    /^KPV(?:[-_]\d+(?:\.\d+)?(?:MG)?)?$/i.test(item.sku.trim())
+  );
+}
+
+export function isKpvProduct(product: { slug: string; name: string }) {
+  return (
+    product.slug.trim().toLowerCase() === "kpv" ||
+    /^kpv(?:\s+\d+(?:\.\d+)?\s*mg)?$/i.test(product.name.trim())
+  );
+}
+
+export function isTb500OrderItem(item: { productName: string; sku: string }) {
+  return (
+    isTb500Product({ name: item.productName, slug: "" }) ||
+    /^TB[-_]?500(?:[-_]\d+(?:\.\d+)?(?:MG)?)?$/i.test(item.sku.trim())
+  );
+}
+
+export function isTb500Product(product: { slug: string; name: string }) {
+  return (
+    product.slug.trim().toLowerCase() === "tb-500" ||
+    /^tb[-\s]?500(?:\s+\d+(?:\.\d+)?\s*mg)?$/i.test(product.name.trim())
+  );
 }
 
 export function isGhkcOrderItem(item: { productName: string; sku: string }) {
@@ -279,6 +328,22 @@ async function getBpc157Content() {
   return bpc157Content;
 }
 
+async function getKpvContent() {
+  kpvContent ??= readFile(KPV_PATH).catch((error) => {
+    kpvContent = undefined;
+    throw error;
+  });
+  return kpvContent;
+}
+
+async function getTb500Content() {
+  tb500Content ??= readFile(TB500_PATH).catch((error) => {
+    tb500Content = undefined;
+    throw error;
+  });
+  return tb500Content;
+}
+
 async function getGhkcContent() {
   ghkCuContent ??= readFile(GHKCU_PATH).catch((error) => {
     ghkCuContent = undefined;
@@ -337,6 +402,8 @@ export async function getOrderConfirmationAttachments(
   includesEpithalon = false,
   includesSs31 = false,
   includesDsip = false,
+  includesKpv = false,
+  includesTb500 = false,
 ): Promise<Attachment[]> {
   const attachments: Attachment[] = [
     await getPeptideProtocolReferenceAttachment(),
@@ -373,6 +440,20 @@ export async function getOrderConfirmationAttachments(
     attachments.push({
       filename: BPC157_FILENAME,
       content: await getBpc157Content(),
+      contentType: "application/pdf",
+    });
+  }
+  if (includesKpv) {
+    attachments.push({
+      filename: KPV_FILENAME,
+      content: await getKpvContent(),
+      contentType: "application/pdf",
+    });
+  }
+  if (includesTb500) {
+    attachments.push({
+      filename: TB500_FILENAME,
+      content: await getTb500Content(),
       contentType: "application/pdf",
     });
   }
