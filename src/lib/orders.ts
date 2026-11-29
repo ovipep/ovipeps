@@ -25,6 +25,12 @@ import {
   isBpc157OrderItem,
   isKpvOrderItem,
   isTb500OrderItem,
+  isTirzepatideOrderItem,
+  isSemaxOrderItem,
+  isSelankOrderItem,
+  isCagrilintideOrderItem,
+  isPinealonOrderItem,
+  isTesamorelinOrderItem,
   isGhkcOrderItem,
   isCjcIpamorelinOrderItem,
   isNadPlusOrderItem,
@@ -314,6 +320,12 @@ async function sendOrderConfirmationEmail(
   const includesEpithalon = order.items.some(isEpithalonOrderItem);
   const includesSs31 = order.items.some(isSs31OrderItem);
   const includesDsip = order.items.some(isDsipOrderItem);
+  const includesTirzepatide = order.items.some(isTirzepatideOrderItem);
+  const includesSemax = order.items.some(isSemaxOrderItem);
+  const includesSelank = order.items.some(isSelankOrderItem);
+  const includesCagrilintide = order.items.some(isCagrilintideOrderItem);
+  const includesPinealon = order.items.some(isPinealonOrderItem);
+  const includesTesamorelin = order.items.some(isTesamorelinOrderItem);
   const [eTransferSetting, purchasedProducts] = await Promise.all([
     db.siteSetting.findUnique({ where: { key: "etransfer_email" } }),
     db.product.findMany({
@@ -334,6 +346,12 @@ async function sendOrderConfirmationEmail(
     includesDsip,
     includesKpv,
     includesTb500,
+    includesTirzepatide,
+    includesSemax,
+    includesSelank,
+    includesCagrilintide,
+    includesPinealon,
+    includesTesamorelin,
   );
   const resendWindow = Math.floor(Date.now() / (5 * 60 * 1000));
   const idempotencyKey = options.resend

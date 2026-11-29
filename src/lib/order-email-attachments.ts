@@ -60,6 +60,54 @@ const TB500_PATH = path.join(
   "email-attachments",
   TB500_FILENAME,
 );
+const TIRZEPATIDE_FILENAME = "Tirzepatide.pdf";
+const TIRZEPATIDE_PATH = path.join(
+  process.cwd(),
+  "src",
+  "assets",
+  "email-attachments",
+  TIRZEPATIDE_FILENAME,
+);
+const SEMAX_FILENAME = "Semax.pdf";
+const SEMAX_PATH = path.join(
+  process.cwd(),
+  "src",
+  "assets",
+  "email-attachments",
+  SEMAX_FILENAME,
+);
+const SELANK_FILENAME = "Selank.pdf";
+const SELANK_PATH = path.join(
+  process.cwd(),
+  "src",
+  "assets",
+  "email-attachments",
+  SELANK_FILENAME,
+);
+const CAGRILINTIDE_FILENAME = "Cagrilintide.pdf";
+const CAGRILINTIDE_PATH = path.join(
+  process.cwd(),
+  "src",
+  "assets",
+  "email-attachments",
+  CAGRILINTIDE_FILENAME,
+);
+const PINEALON_FILENAME = "Pinealon.pdf";
+const PINEALON_PATH = path.join(
+  process.cwd(),
+  "src",
+  "assets",
+  "email-attachments",
+  PINEALON_FILENAME,
+);
+const TESAMORELIN_FILENAME = "Tesamorelin.pdf";
+const TESAMORELIN_PATH = path.join(
+  process.cwd(),
+  "src",
+  "assets",
+  "email-attachments",
+  TESAMORELIN_FILENAME,
+);
 const GHKCU_FILENAME = "GHK-Cu (Copper Peptide Complex) Peptide.pdf";
 const GHKCU_PATH = path.join(
   process.cwd(),
@@ -108,6 +156,13 @@ let nadPlusContent: Promise<Buffer> | undefined;
 let bpc157Content: Promise<Buffer> | undefined;
 let kpvContent: Promise<Buffer> | undefined;
 let tb500Content: Promise<Buffer> | undefined;
+let tirzepatideContent: Promise<Buffer> | undefined;
+let semaxContent: Promise<Buffer> | undefined;
+let selankContent: Promise<Buffer> | undefined;
+let cagrilintideContent: Promise<Buffer> | undefined;
+let pinealonContent: Promise<Buffer> | undefined;
+let tesamorelinContent: Promise<Buffer> | undefined;
+
 let ghkCuContent: Promise<Buffer> | undefined;
 let epithalonContent: Promise<Buffer> | undefined;
 let ss31Content: Promise<Buffer> | undefined;
@@ -202,6 +257,49 @@ export function isTb500Product(product: { slug: string; name: string }) {
     product.slug.trim().toLowerCase() === "tb-500" ||
     /^tb[-\s]?500(?:\s+\d+(?:\.\d+)?\s*mg)?$/i.test(product.name.trim())
   );
+}
+
+export function isTirzepatideOrderItem(item: { productName: string; sku: string }) {
+  return isTirzepatideProduct({ slug: "", name: item.productName }) ||
+    /^TIRZEP(?:ATIDE|ETIDE)(?:[-_]\d+(?:\.\d+)?(?:MG)?)?$/i.test(item.sku.trim());
+}
+export function isTirzepatideProduct(product: { slug: string; name: string }) {
+  return /tirzep[ae]tide/i.test(`${product.slug} ${product.name}`);
+}
+export function isSemaxOrderItem(item: { productName: string; sku: string }) {
+  return isSemaxProduct({ slug: "", name: item.productName }) ||
+    /^(?:SEMAX|CMAC)(?:[-_]\d+(?:\.\d+)?(?:MG)?)?$/i.test(item.sku.trim());
+}
+export function isSemaxProduct(product: { slug: string; name: string }) {
+  return /\b(?:semax|cmac)\b/i.test(`${product.slug} ${product.name}`);
+}
+export function isSelankOrderItem(item: { productName: string; sku: string }) {
+  return isSelankProduct({ slug: "", name: item.productName }) ||
+    /^(?:SELANK|CLAN)(?:[-_]\d+(?:\.\d+)?(?:MG)?)?$/i.test(item.sku.trim());
+}
+export function isSelankProduct(product: { slug: string; name: string }) {
+  return /\b(?:selank|clan)\b/i.test(`${product.slug} ${product.name}`);
+}
+export function isCagrilintideOrderItem(item: { productName: string; sku: string }) {
+  return isCagrilintideProduct({ slug: "", name: item.productName }) ||
+    /^(?:CAGRI|CAGRILINTIDE)(?:[-_]\d+(?:\.\d+)?(?:MG)?)?$/i.test(item.sku.trim());
+}
+export function isCagrilintideProduct(product: { slug: string; name: string }) {
+  return /\bcagrilintide\b/i.test(`${product.slug} ${product.name}`);
+}
+export function isPinealonOrderItem(item: { productName: string; sku: string }) {
+  return isPinealonProduct({ slug: "", name: item.productName }) ||
+    /^(?:PINEALON|PINE)(?:[-_]\d+(?:\.\d+)?(?:MG)?)?$/i.test(item.sku.trim());
+}
+export function isPinealonProduct(product: { slug: string; name: string }) {
+  return /\bpinealon\b/i.test(`${product.slug} ${product.name}`);
+}
+export function isTesamorelinOrderItem(item: { productName: string; sku: string }) {
+  return isTesamorelinProduct({ slug: "", name: item.productName }) ||
+    /^(?:TESAMORELIN|TESA)(?:[-_]\d+(?:\.\d+)?(?:MG)?)?$/i.test(item.sku.trim());
+}
+export function isTesamorelinProduct(product: { slug: string; name: string }) {
+  return /\btesamorelin\b/i.test(`${product.slug} ${product.name}`);
 }
 
 export function isGhkcOrderItem(item: { productName: string; sku: string }) {
@@ -344,6 +442,54 @@ async function getTb500Content() {
   return tb500Content;
 }
 
+async function getTirzepatideContent() {
+  tirzepatideContent ??= readFile(TIRZEPATIDE_PATH).catch((error) => {
+    tirzepatideContent = undefined;
+    throw error;
+  });
+  return tirzepatideContent;
+}
+
+async function getSemaxContent() {
+  semaxContent ??= readFile(SEMAX_PATH).catch((error) => {
+    semaxContent = undefined;
+    throw error;
+  });
+  return semaxContent;
+}
+
+async function getSelankContent() {
+  selankContent ??= readFile(SELANK_PATH).catch((error) => {
+    selankContent = undefined;
+    throw error;
+  });
+  return selankContent;
+}
+
+async function getCagrilintideContent() {
+  cagrilintideContent ??= readFile(CAGRILINTIDE_PATH).catch((error) => {
+    cagrilintideContent = undefined;
+    throw error;
+  });
+  return cagrilintideContent;
+}
+
+async function getPinealonContent() {
+  pinealonContent ??= readFile(PINEALON_PATH).catch((error) => {
+    pinealonContent = undefined;
+    throw error;
+  });
+  return pinealonContent;
+}
+
+async function getTesamorelinContent() {
+  tesamorelinContent ??= readFile(TESAMORELIN_PATH).catch((error) => {
+    tesamorelinContent = undefined;
+    throw error;
+  });
+  return tesamorelinContent;
+}
+
 async function getGhkcContent() {
   ghkCuContent ??= readFile(GHKCU_PATH).catch((error) => {
     ghkCuContent = undefined;
@@ -404,6 +550,12 @@ export async function getOrderConfirmationAttachments(
   includesDsip = false,
   includesKpv = false,
   includesTb500 = false,
+  includesTirzepatide = false,
+  includesSemax = false,
+  includesSelank = false,
+  includesCagrilintide = false,
+  includesPinealon = false,
+  includesTesamorelin = false,
 ): Promise<Attachment[]> {
   const attachments: Attachment[] = [
     await getPeptideProtocolReferenceAttachment(),
@@ -454,6 +606,48 @@ export async function getOrderConfirmationAttachments(
     attachments.push({
       filename: TB500_FILENAME,
       content: await getTb500Content(),
+      contentType: "application/pdf",
+    });
+  }
+  if (includesTirzepatide) {
+    attachments.push({
+      filename: TIRZEPATIDE_FILENAME,
+      content: await getTirzepatideContent(),
+      contentType: "application/pdf",
+    });
+  }
+  if (includesSemax) {
+    attachments.push({
+      filename: SEMAX_FILENAME,
+      content: await getSemaxContent(),
+      contentType: "application/pdf",
+    });
+  }
+  if (includesSelank) {
+    attachments.push({
+      filename: SELANK_FILENAME,
+      content: await getSelankContent(),
+      contentType: "application/pdf",
+    });
+  }
+  if (includesCagrilintide) {
+    attachments.push({
+      filename: CAGRILINTIDE_FILENAME,
+      content: await getCagrilintideContent(),
+      contentType: "application/pdf",
+    });
+  }
+  if (includesPinealon) {
+    attachments.push({
+      filename: PINEALON_FILENAME,
+      content: await getPinealonContent(),
+      contentType: "application/pdf",
+    });
+  }
+  if (includesTesamorelin) {
+    attachments.push({
+      filename: TESAMORELIN_FILENAME,
+      content: await getTesamorelinContent(),
       contentType: "application/pdf",
     });
   }
