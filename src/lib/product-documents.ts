@@ -128,9 +128,13 @@ export const PRODUCT_COA_DOCUMENTS: Record<string, ProductCoaDocument> = {
     label: "GHK-Cu COA",
     url: "/coas/GA-002-GHK.pdf",
   },
+  "pinealon": {
+    label: "Pinealon COA",
+    url: "/coas/pinealon-10mg-coa-2026-12-02.pdf",
+  },
   "mots-c": {
-    label: "MOTS-C COA",
-    url: "/coas/mots-c-coa-2026-08-23.pdf",
+    label: "MOTS-C COAs",
+    url: "/coas/mots-c",
   },
   "epithalon": {
     label: "Epithalon COA",
