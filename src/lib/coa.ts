@@ -3,6 +3,30 @@ import type { CoaDocumentSummary } from "@/types/coa";
 
 const publishedFileCoas: CoaDocumentSummary[] = [
   {
+    id: "file-pinealon-pin-026",
+    batchNumber: "PIN-026_D",
+    lotNumber: "GA003",
+    testingDate: "2026-12-02",
+    testingProvider: "SideChain Analytics",
+    purityResult: null,
+    resultSummary: "Certificate of Analysis, report COA-2026-SC-05485. See the PDF for the reported results and sample details.",
+    documentUrl: "/coas/pinealon-10mg-coa-2026-12-02.pdf",
+    productName: "Pinealon",
+    productSlug: "pinealon",
+  },
+  {
+    id: "file-motsc-mots-364",
+    batchNumber: "MOTS-364_D",
+    lotNumber: "GA004",
+    testingDate: "2026-12-01",
+    testingProvider: "SideChain Analytics",
+    purityResult: null,
+    resultSummary: "Certificate of Analysis, report COA-2026-SC-05753. See the PDF for the reported results and sample details.",
+    documentUrl: "/coas/mots-c-10mg-coa-2026-12-01.pdf",
+    productName: "MOTS-C",
+    productSlug: "mots-c",
+  },
+  {
     id: "file-ret-604",
     batchNumber: "RET-604",
     lotNumber: null,

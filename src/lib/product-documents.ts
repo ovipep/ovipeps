@@ -132,6 +132,10 @@ export const PRODUCT_COA_DOCUMENTS: Record<string, ProductCoaDocument> = {
     label: "Pinealon COA",
     url: "/coas/pinealon-10mg-coa-2026-12-02.pdf",
   },
+  "pinealon": {
+    label: "Pinealon COA",
+    url: "/coas/pinealon-10mg-coa-2026-12-02.pdf",
+  },
   "mots-c": {
     label: "MOTS-C COAs",
     url: "/coas/mots-c",
