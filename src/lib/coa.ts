@@ -3,6 +3,18 @@ import type { CoaDocumentSummary } from "@/types/coa";
 
 const publishedFileCoas: CoaDocumentSummary[] = [
   {
+    id: "file-amq-079",
+    batchNumber: "AMQ-079_D",
+    lotNumber: "GA003",
+    testingDate: "2026-11-30",
+    testingProvider: "SideChain Analytics",
+    purityResult: null,
+    resultSummary: "Certificate of Analysis, report COA-2026-SC-05483. See the PDF for the reported results and sample details.",
+    documentUrl: "/coas/5-amino-1mq-50mg-coa-2026-11-30.pdf",
+    productName: "5-Amino-1MQ",
+    productSlug: "5-amino-1mq",
+  },
+  {
     id: "file-pinealon-pin-026",
     batchNumber: "PIN-026_D",
     lotNumber: "GA003",

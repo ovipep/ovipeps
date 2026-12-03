@@ -111,6 +111,15 @@ export const FALLBACK_PRODUCTS: ProductCardData[] = [
     ],
   },
   {
+    id: "fb-cagrilintide",
+    name: "Cagrilintide",
+    slug: "cagrilintide",
+    imageUrl: "/images/products/cagrilintide.webp",
+    researchCategory: "Metabolic Research",
+    shortDescription: "Cagrilintide research compound",
+    variants: [{ id: "v-cagrilintide-5", name: "5mg", sku: "CAGRI-5MG", price: 45, inStock: false, stockQuantity: 0, isDefault: true }],
+  },
+  {
     id: "fb-glow",
     name: "GLOW",
     slug: "glow",
