@@ -20,6 +20,10 @@ const certificates = [
     url: "/coas/retatrutide-10mg-msd-001-2026-11-11.png",
   },
   {
+    label: "Reta 10 mg Endotoxin Report — Sample ENDO-ENDO-014",
+    url: "/coas/retatrutide-10mg-endo-endo-014-2026-11-20.pdf",
+  },
+  {
     label: "Reta 15 mg COA",
     url: "/coas/retatrutide-15mg-coa-2026-10-16.pdf",
   },
@@ -31,8 +35,8 @@ export default function RetatrutideCoasPage() {
       <h1 className="text-3xl font-bold text-navy-deep">Retatrutide COAs</h1>
       <p className="mt-3 text-muted-foreground">
         Select a certificate of analysis. Each certificate opens in a new tab.
-        Reports for samples RET-992 and ENDO-RET-992 apply only to the submitted
-        samples and do not verify other vials, lots, or batches.
+        Reports for samples RET-992, ENDO-RET-992, and ENDO-ENDO-014 apply only to the
+        submitted samples and do not verify other vials, lots, or batches.
       </p>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {certificates.map((certificate) => (

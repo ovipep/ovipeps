@@ -39,6 +39,18 @@ const publishedFileCoas: CoaDocumentSummary[] = [
     productSlug: "mots-c",
   },
   {
+    id: "file-endo-endo-014",
+    batchNumber: "ENDO-ENDO-014",
+    lotNumber: null,
+    testingDate: "2026-11-20",
+    testingProvider: "SideChain Analytics",
+    purityResult: null,
+    resultSummary: "Bacterial endotoxin report COA-2026-SC-05584-EN. See the PDF for the reported sample results.",
+    documentUrl: "/coas/retatrutide-10mg-endo-endo-014-2026-11-20.pdf",
+    productName: "Retatrutide GLP-3",
+    productSlug: "glp-3",
+  },
+  {
     id: "file-ret-604",
     batchNumber: "RET-604",
     lotNumber: null,
