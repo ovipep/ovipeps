@@ -152,6 +152,10 @@ export const PRODUCT_COA_DOCUMENTS: Record<string, ProductCoaDocument> = {
     label: "Selank COA",
     url: "/coas/selank-msds.pdf",
   },
+  "tb-500": {
+    label: "TB-500 10 mg COA",
+    url: "/coas/tb-500-10mg-coa-2026-12-06.pdf",
+  },
   "semax": {
     label: "Semax 10 mg COA",
     url: "/coas/semax-10mg-coa-2026-12-04.pdf",
