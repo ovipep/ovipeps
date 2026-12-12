@@ -26,7 +26,6 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     valid: true,
-    valid: true,
     kind: "AFFILIATE",
     code: affiliate.code,
     discountRate: AFFILIATE_CUSTOMER_DISCOUNT_RATE,
