@@ -97,6 +97,7 @@ export async function POST(request: Request) {
       "Gift card has already been redeemed",
       "Gift cards cannot be combined with another discount code",
       "Gift cards cannot be combined with other offers",
+      "Enter the gift card in the gift card or referral code field",
       "Product and variant mismatch",
       "One or more cart items are no longer available",
       "Sign in or create an account before placing an order.",
