@@ -75,5 +75,5 @@ BEGIN
   ) <> 2 THEN
     RAISE EXCEPTION 'Gift card codes could not be activated safely; check for prior uses';
   END IF;
-END
-$$;
+END;
+$;
