@@ -593,6 +593,9 @@ export async function createOrder(input: CreateOrderInput) {
     giftCard ? submittedAffiliateCode : input.discountCode,
     subtotal
   );
+  if (promotion.isGiftCard && !giftCard) {
+    throw new Error("Enter the gift card in the gift card or referral code field");
+  }
   const affiliateDiscountAmount = affiliate
     ? roundMoney(subtotal * (AFFILIATE_CUSTOMER_DISCOUNT_RATE / 100))
     : 0;
