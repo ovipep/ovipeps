@@ -7,6 +7,7 @@ import {
   createCommission,
   resolveActiveAffiliate,
 } from "@/lib/affiliate";
+import { resolveActiveGiftCard } from "@/lib/gift-cards";
 import {
   AFFILIATE_CUSTOMER_DISCOUNT_RATE,
   roundMoney,
@@ -417,7 +418,7 @@ async function calculateDiscount(
   subtotal: number
 ) {
   if (!code?.trim()) {
-    return { discountAmount: 0, discountCode: null as string | null };
+    return { discountAmount: 0, discountCode: null as string | null, isGiftCard: false };
   }
 
   const discount = await db.discountCode.findFirst({
@@ -454,7 +455,7 @@ async function calculateDiscount(
     discountAmount = Math.min(subtotal, discount.value);
   }
 
-  return { discountAmount, discountCode: discount.code };
+  return { discountAmount, discountCode: discount.code, isGiftCard: discount.isGiftCard };
 }
 
 export async function createOrder(input: CreateOrderInput) {
@@ -537,10 +538,21 @@ export async function createOrder(input: CreateOrderInput) {
     input.affiliateCode?.trim().toUpperCase() ||
     input.referralCode?.trim().toUpperCase() ||
     null;
-  const affiliate = submittedAffiliateCode
-    ? await resolveActiveAffiliate(submittedAffiliateCode)
+  const submittedCodeRecord = submittedAffiliateCode
+    ? await db.discountCode.findUnique({ where: { code: submittedAffiliateCode } })
     : null;
-  if (submittedAffiliateCode && !affiliate) {
+  const isGiftCardCode = Boolean(submittedCodeRecord?.isGiftCard);
+  const giftCard = isGiftCardCode
+    ? await resolveActiveGiftCard(submittedAffiliateCode)
+    : null;
+  if (isGiftCardCode && !giftCard) {
+    throw new Error("Gift card is inactive or has already been redeemed");
+  }
+  const affiliate =
+    submittedAffiliateCode && !isGiftCardCode
+      ? await resolveActiveAffiliate(submittedAffiliateCode)
+      : null;
+  if (submittedAffiliateCode && !isGiftCardCode && !affiliate) {
     throw new Error("Affiliate code not found or inactive");
   }
 
@@ -571,20 +583,30 @@ export async function createOrder(input: CreateOrderInput) {
     ? roundMoney(saleEligibleSubtotal * (saleOffer.discountRate / 100))
     : 0;
 
-  const promotion = await calculateDiscount(input.discountCode, subtotal);
+  if (giftCard && input.discountCode?.trim()) {
+    throw new Error("Gift cards cannot be combined with another discount code");
+  }
+  if (giftCard && (saleOffer.discountRate > 0 || saleOffer.freeShipping)) {
+    throw new Error("Gift cards cannot be combined with other offers");
+  }
+  const promotion = await calculateDiscount(
+    giftCard ? submittedAffiliateCode : input.discountCode,
+    subtotal
+  );
   const affiliateDiscountAmount = affiliate
     ? roundMoney(subtotal * (AFFILIATE_CUSTOMER_DISCOUNT_RATE / 100))
     : 0;
-  // The sale stacks with existing coupon and affiliate discounts. Keep the
-  // combined reduction bounded by the merchandise subtotal.
-  const discountAmount = Math.min(
-    subtotal,
-    roundMoney(
-      promotion.discountAmount +
-        affiliateDiscountAmount +
-        blackFridayDiscountAmount
-    )
-  );
+  // Gift cards are the only discount on an order; all other offers are rejected.
+  const discountAmount = giftCard
+    ? promotion.discountAmount
+    : Math.min(
+        subtotal,
+        roundMoney(
+          promotion.discountAmount +
+            affiliateDiscountAmount +
+            blackFridayDiscountAmount
+        )
+      );
   const discountCode = promotion.discountCode;
 
   const shippingAmount =
@@ -734,7 +756,21 @@ export async function createOrder(input: CreateOrderInput) {
       await tx.address.create({ data: { userId: customer.id, ...billingAddressData } });
     }
 
-    if (discountCode) {
+    if (discountCode && promotion.isGiftCard) {
+      const consumed = await tx.discountCode.updateMany({
+        where: {
+          code: discountCode,
+          isGiftCard: true,
+          active: true,
+          maxUses: 1,
+          usedCount: 0,
+        },
+        data: { usedCount: { increment: 1 } },
+      });
+      if (consumed.count !== 1) {
+        throw new Error("Gift card has already been redeemed");
+      }
+    } else if (discountCode) {
       await tx.discountCode.update({
         where: { code: discountCode },
         data: { usedCount: { increment: 1 } },
