@@ -3,10 +3,14 @@ import { FileText } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "SS-31 COAs",
-  description: "View SS-31 10 mg analysis reports.",
+  description: "View SS-31 analysis reports.",
 };
 
 const certificates = [
+  {
+    label: "SS-31 50 mg COA",
+    url: "/coas/ss-31-50mg-coa.pdf",
+  },
   {
     label: "SS-31 10 mg COA — Sample SS-128",
     url: "/coas/ss-31-10mg-coa-2026-11-27.pdf",
