@@ -126,7 +126,7 @@ export const PRODUCT_COA_DOCUMENTS: Record<string, ProductCoaDocument> = {
   },
   "nad-plus": {
     label: "NAD+ COA",
-    url: "/coas/GA-002-NAD.pdf",
+    url: "/coas/nad-plus",
   },
   "kpv": {
     label: "KPV COA",
