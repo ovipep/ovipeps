@@ -71,6 +71,14 @@ async function main() {
     const bulkCheckoutSql = await readFile(new URL("../prisma/migrations/20261017150000_bulk_checkout_approval/migration.sql", import.meta.url), "utf8");
     await client.query(bulkCheckoutSql);
     console.log("Bulk checkout approval schema verified");
+    // Checkout validates gift cards before affiliate codes. Keep the production
+    // schema aligned with Prisma so that lookup can complete for every code.
+    await client.query('ALTER TABLE "DiscountCode" ADD COLUMN IF NOT EXISTS "isGiftCard" BOOLEAN NOT NULL DEFAULT FALSE');
+    const giftCardColumn = await client.query(
+      `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'DiscountCode' AND column_name = 'isGiftCard'`
+    );
+    if (giftCardColumn.rowCount !== 1) throw new Error("Gift card column verification failed");
+    console.log("Checkout gift card schema verified");
     await client.query('ALTER TABLE "ProductVariant" ADD COLUMN IF NOT EXISTS "deletedAt" TIMESTAMP(3)');
     console.log("Inventory row deletion schema verified");
   } finally {
