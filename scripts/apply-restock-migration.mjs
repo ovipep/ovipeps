@@ -133,6 +133,60 @@ async function main() {
       }
     }
     await repairOviBluesGiftCard();
+    // Repair the previously issued gift card only when no order has used it.
+    // Record a successful check so later builds cannot recreate a retired card.
+    async function repairOviKbsGiftCard() {
+      const code = "OVIKBS100";
+      const marker = "gift_card_ovikbs100_repair_20261216";
+      await client.query("BEGIN");
+      try {
+        const done = await client.query('SELECT 1 FROM "SiteSetting" WHERE key = $1', [marker]);
+        if (done.rowCount) {
+          await client.query("COMMIT");
+          return;
+        }
+        const orders = await client.query(
+          'SELECT EXISTS (SELECT 1 FROM "Order" WHERE upper(trim("discountCode")) = $1) AS used',
+          [code]
+        );
+        const card = await client.query(
+          `SELECT type::text AS type, value, "maxUses", "usedCount", active,
+            ("startsAt" IS NULL OR "startsAt" <= now()) AND
+            ("expiresAt" IS NULL OR "expiresAt" >= now()) AS dates_valid
+            FROM "DiscountCode" WHERE code = $1 FOR UPDATE`,
+          [code]
+        );
+        const row = card.rows[0];
+        if (orders.rows[0].used || (row && (
+          row.type !== "FIXED" || row.value !== 100 || row.maxUses !== 1 ||
+          row.usedCount !== 0 || !row.active || !row.dates_valid
+        ))) {
+          await client.query("ROLLBACK");
+          console.log("OVIKBS100 requires manual review; no redemption state changed");
+          return;
+        }
+        if (row) {
+          await client.query('UPDATE "DiscountCode" SET "isGiftCard" = true, "updatedAt" = now() WHERE code = $1', [code]);
+        } else {
+          await client.query(
+            `INSERT INTO "DiscountCode" (id, code, type, value, "maxUses", "usedCount", active, "isGiftCard", "createdAt", "updatedAt")
+              VALUES (md5(random()::text || clock_timestamp()::text), $1, 'FIXED', 100, 1, 0, true, true, now(), now())`,
+            [code]
+          );
+        }
+        await client.query(
+          `INSERT INTO "SiteSetting" (id, key, value, "updatedAt")
+            VALUES (md5(random()::text || clock_timestamp()::text), $1, 'completed', now())`,
+          [marker]
+        );
+        await client.query("COMMIT");
+        console.log("OVIKBS100 verified unused and available as a gift card");
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      }
+    }
+    await repairOviKbsGiftCard();
     await client.query('ALTER TABLE "ProductVariant" ADD COLUMN IF NOT EXISTS "deletedAt" TIMESTAMP(3)');
     console.log("Inventory row deletion schema verified");
   } finally {
