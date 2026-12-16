@@ -571,7 +571,7 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
           <CardContent className="space-y-4">
             <div className="flex gap-6" role="group" aria-label="Delivery Method">
               <label className="flex items-center gap-2"><input type="radio" value="SHIPPING" {...register("deliveryMethod")} /> Shipping</label>
-              <label className="flex items-center gap-2"><input type="radio" value="PICKUP" {...register("deliveryMethod")} /> Pick Up</label>
+              <label className="flex items-center gap-2"><input type="radio" value="PICKUP" {...register("deliveryMethod")} /> Pick Up (Affiliate Option Only)</label>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
