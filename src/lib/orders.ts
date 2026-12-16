@@ -68,6 +68,7 @@ export interface CreateOrderInput {
   items: CreateOrderItem[];
   discountCode?: string | null;
   affiliateCode?: string | null;
+  giftCardCode?: string | null;
   referralCode?: string | null;
   userId: string;
 }
@@ -538,21 +539,20 @@ export async function createOrder(input: CreateOrderInput) {
     input.affiliateCode?.trim().toUpperCase() ||
     input.referralCode?.trim().toUpperCase() ||
     null;
-  const submittedCodeRecord = submittedAffiliateCode
-    ? await db.discountCode.findUnique({ where: { code: submittedAffiliateCode } })
+  const submittedGiftCardCode = input.giftCardCode?.trim().toUpperCase() || null;
+  if (submittedGiftCardCode && submittedAffiliateCode) {
+    throw new Error("Gift cards cannot be combined with affiliate codes");
+  }
+  const giftCard = submittedGiftCardCode
+    ? await resolveActiveGiftCard(submittedGiftCardCode)
     : null;
-  const isGiftCardCode = Boolean(submittedCodeRecord?.isGiftCard);
-  const giftCard = isGiftCardCode
-    ? await resolveActiveGiftCard(submittedAffiliateCode)
-    : null;
-  if (isGiftCardCode && !giftCard) {
+  if (submittedGiftCardCode && !giftCard) {
     throw new Error("Gift card is inactive or has already been redeemed");
   }
-  const affiliate =
-    submittedAffiliateCode && !isGiftCardCode
-      ? await resolveActiveAffiliate(submittedAffiliateCode)
-      : null;
-  if (submittedAffiliateCode && !isGiftCardCode && !affiliate) {
+  const affiliate = submittedAffiliateCode
+    ? await resolveActiveAffiliate(submittedAffiliateCode)
+    : null;
+  if (submittedAffiliateCode && !affiliate) {
     throw new Error("Affiliate code not found or inactive");
   }
 
@@ -590,11 +590,11 @@ export async function createOrder(input: CreateOrderInput) {
     throw new Error("Gift cards cannot be combined with other offers");
   }
   const promotion = await calculateDiscount(
-    giftCard ? submittedAffiliateCode : input.discountCode,
+    giftCard ? submittedGiftCardCode : input.discountCode,
     subtotal
   );
   if (promotion.isGiftCard && !giftCard) {
-    throw new Error("Enter the gift card in the gift card or referral code field");
+    throw new Error("Enter the gift card in the gift card field");
   }
   const affiliateDiscountAmount = affiliate
     ? roundMoney(subtotal * (AFFILIATE_CUSTOMER_DISCOUNT_RATE / 100))

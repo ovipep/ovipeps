@@ -65,6 +65,7 @@ const checkoutSchema = z.object({
   postalCode: z.string().optional(),
   phone: z.string().optional(),
   affiliateCode: z.string().optional(),
+  giftCardCode: z.string().optional(),
   termsAccepted: z.boolean().refine((value) => value, {
     message: "Please agree to the Terms of Service to continue",
   }),
@@ -112,7 +113,10 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
   const [affiliateCodeState, setAffiliateCodeState] = useState<
     | { status: "idle" | "checking" | "invalid" }
     | { status: "affiliate"; discountRate: number }
-    | { status: "gift-card"; amount: number }
+  >({ status: "idle" });
+  const [giftCardState, setGiftCardState] = useState<
+    | { status: "idle" | "checking" | "invalid" }
+    | { status: "valid"; amount: number }
   >({ status: "idle" });
   const [salePreview, setSalePreview] = useState<{
     state: "upcoming" | "active" | "ended";
@@ -165,6 +169,7 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
       billingPostalCode: billingAddress?.postalCode ?? "",
       billingPhone: billingAddress?.phone ?? "",
       affiliateCode: affiliateCode ?? "",
+      giftCardCode: "",
       termsAccepted: false,
     },
   });
@@ -210,6 +215,7 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
   }, [items]);
 
   const enteredAffiliateCode = watch("affiliateCode");
+  const enteredGiftCardCode = watch("giftCardCode");
   const deliveryMethod = watch("deliveryMethod");
 
   useEffect(() => {
@@ -235,8 +241,6 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
         } | null;
         if (!response.ok || !data?.valid) {
           setAffiliateCodeState({ status: "invalid" });
-        } else if (data.kind === "GIFT_CARD" && typeof data.amount === "number") {
-          setAffiliateCodeState({ status: "gift-card", amount: data.amount });
         } else if (data.kind === "AFFILIATE" && typeof data.discountRate === "number") {
           setAffiliateCodeState({ status: "affiliate", discountRate: data.discountRate });
         } else {
@@ -255,11 +259,43 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
     };
   }, [enteredAffiliateCode]);
 
+  useEffect(() => {
+    const code = enteredGiftCardCode?.trim();
+    if (!code) {
+      setGiftCardState({ status: "idle" });
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setGiftCardState({ status: "checking" });
+      try {
+        const response = await fetch("/api/gift-cards/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+          signal: controller.signal,
+        });
+        const data = await response.json().catch(() => null) as { valid?: boolean; amount?: number } | null;
+        setGiftCardState(response.ok && data?.valid && typeof data.amount === "number"
+          ? { status: "valid", amount: data.amount }
+          : { status: "invalid" });
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          setGiftCardState({ status: "invalid" });
+        }
+      }
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [enteredGiftCardCode]);
+
   const totals = useMemo(() => {
     const cartSubtotal = subtotal();
     const giftCardDiscountAmount =
-      affiliateCodeState.status === "gift-card"
-        ? Math.min(cartSubtotal, affiliateCodeState.amount)
+      giftCardState.status === "valid"
+        ? Math.min(cartSubtotal, giftCardState.amount)
         : 0;
     const affiliateDiscountAmount =
       affiliateCodeState.status === "affiliate"
@@ -268,13 +304,13 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
           ) / 100
         : 0;
     const saleDiscountAmount =
-      affiliateCodeState.status !== "gift-card" && salePreview.state === "active"
+      giftCardState.status !== "valid" && salePreview.state === "active"
         ? salePreview.discountAmount
         : 0;
     const shippingAmount =
       deliveryMethod === "PICKUP"
         ? 0
-        : affiliateCodeState.status !== "gift-card" &&
+        : giftCardState.status !== "valid" &&
             salePreview.state === "active" &&
             salePreview.freeShipping
           ? 0
@@ -293,7 +329,7 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
       shippingAmount,
       total,
     };
-  }, [affiliateCodeState, deliveryMethod, items, salePreview, subtotal]);
+  }, [affiliateCodeState, giftCardState, deliveryMethod, items, salePreview, subtotal]);
 
   const onSubmit = async (values: CheckoutFormValues) => {
     if (!items.length) {
@@ -305,17 +341,27 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
     setSubmitError(null);
 
     if (values.affiliateCode?.trim() && affiliateCodeState.status === "invalid") {
-      setSubmitError("Gift card or affiliate code is invalid, inactive, or already redeemed.");
+      setSubmitError("Affiliate code is invalid or inactive.");
       setIsSubmitting(false);
       return;
     }
-    if (affiliateCodeState.status === "gift-card" && discountCode) {
+    if (values.giftCardCode?.trim() && giftCardState.status !== "valid") {
+      setSubmitError("Gift card is invalid, inactive, or already redeemed.");
+      setIsSubmitting(false);
+      return;
+    }
+    if (values.giftCardCode?.trim() && values.affiliateCode?.trim()) {
+      setSubmitError("Gift cards cannot be combined with affiliate codes.");
+      setIsSubmitting(false);
+      return;
+    }
+    if (giftCardState.status === "valid" && discountCode) {
       setSubmitError("Gift cards cannot be combined with another discount code.");
       setIsSubmitting(false);
       return;
     }
     if (
-      affiliateCodeState.status === "gift-card" &&
+      giftCardState.status === "valid" &&
       salePreview.state === "active" &&
       (salePreview.discountAmount > 0 || salePreview.freeShipping)
     ) {
@@ -371,7 +417,8 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
             quantity: item.quantity,
           })),
           discountCode,
-          affiliateCode: values.affiliateCode || affiliateCode,
+          affiliateCode: values.affiliateCode?.trim() || undefined,
+          giftCardCode: values.giftCardCode?.trim() || undefined,
           termsAccepted: values.termsAccepted,
         }),
       });
@@ -674,25 +721,46 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
 
         <Card className="border-sky/15 shadow-sm">
           <CardHeader>
-            <CardTitle>Gift Card / Referral Code</CardTitle>
+            <CardTitle>Affiliate Code</CardTitle>
           </CardHeader>
           <CardContent>
             <Input
-              label="Gift card or affiliate code"
-              placeholder="Enter gift card or referral code"
+              label="Affiliate code"
+              placeholder="Enter affiliate code"
               hint={
-                affiliateCodeState.status === "gift-card"
-                  ? `Gift card applied — ${formatCurrency(Math.min(subtotal(), affiliateCodeState.amount))} off merchandise. No other offers can be combined.`
-                  : affiliateCodeState.status === "affiliate"
-                    ? `Affiliate code applied — ${affiliateCodeState.discountRate}% off merchandise.`
-                    : affiliateCodeState.status === "checking"
-                      ? "Checking gift card or affiliate code…"
-                      : affiliateCodeState.status === "invalid"
-                        ? "Code is invalid, inactive, or already redeemed."
-                        : "Enter an active one-time gift card or affiliate code."
+                affiliateCodeState.status === "affiliate"
+                  ? `Affiliate code applied — ${affiliateCodeState.discountRate}% off merchandise.`
+                  : affiliateCodeState.status === "checking"
+                    ? "Checking affiliate code…"
+                    : affiliateCodeState.status === "invalid"
+                      ? "Affiliate code is invalid or inactive."
+                      : "Enter an affiliate code if you have one."
               }
               error={errors.affiliateCode?.message}
               {...register("affiliateCode")}
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="border-sky/15 shadow-sm">
+          <CardHeader>
+            <CardTitle>Gift Card</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Input
+              label="Gift card code"
+              placeholder="Enter gift card code"
+              hint={
+                giftCardState.status === "valid"
+                  ? `Gift card applied — ${formatCurrency(Math.min(subtotal(), giftCardState.amount))} off merchandise.`
+                  : giftCardState.status === "checking"
+                    ? "Checking gift card…"
+                    : giftCardState.status === "invalid"
+                      ? "Gift card is invalid, inactive, or already redeemed."
+                      : "Gift cards apply to merchandise only and cannot be combined with other offers."
+              }
+              error={errors.giftCardCode?.message}
+              {...register("giftCardCode")}
             />
           </CardContent>
         </Card>
@@ -789,7 +857,7 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
                 <span className="text-muted-foreground">Subtotal</span>
                 <span>{formatCurrency(totals.cartSubtotal)}</span>
               </div>
-              {affiliateCodeState.status === "gift-card" && totals.giftCardDiscountAmount > 0 ? (
+              {giftCardState.status === "valid" && totals.giftCardDiscountAmount > 0 ? (
                 <div className="flex justify-between text-success">
                   <span>Gift card (one-time; no stacking)</span>
                   <span>-{formatCurrency(totals.giftCardDiscountAmount)}</span>
@@ -807,7 +875,7 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
                   <span>-{formatCurrency(totals.affiliateDiscountAmount)}</span>
                 </div>
               ) : null}
-              {salePreview.state !== "ended" && affiliateCodeState.status !== "gift-card" ? (
+              {salePreview.state !== "ended" && giftCardState.status !== "valid" ? (
                 <p className="rounded-xl bg-sky/5 p-3 text-xs font-medium text-sky">
                   {salePreview.state === "active"
                     ? salePreview.eligibleVialCount >= 10
@@ -824,7 +892,7 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
                   {formatCurrency(totals.shippingAmount)}
                 </span>
               </div>
-              {affiliateCodeState.status === "gift-card" ? (
+              {giftCardState.status === "valid" ? (
                 <p className="rounded-xl bg-sky/5 p-3 text-xs font-medium text-sky">
                   Gift cards apply to merchandise only. Any unused value is forfeited; shipping and any remaining balance are due at checkout.
                 </p>
