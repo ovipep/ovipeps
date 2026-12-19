@@ -37,7 +37,10 @@ export async function POST(request: Request) {
     }
     // Preserve the stored email in the signed token so the reset lookup uses the exact key.
     const token = createPasswordResetToken(user.email, user.passwordHash ?? "");
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ovipeps.ca";
+    const hostname = new URL(request.url).hostname.toLowerCase();
+    const baseUrl = hostname === "ovipeps.ch" || hostname === "www.ovipeps.ch"
+      ? `https://${hostname}`
+      : process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ovipeps.ca";
     const result = await sendEmail(
       email,
       await buildEmailTemplate("password_reset", {
