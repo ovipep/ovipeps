@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+
+export const maxDuration = 60;
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { createOrder } from "@/lib/orders";
@@ -72,11 +74,13 @@ export async function POST(request: Request) {
       );
     }
 
+    // Validate signing configuration before committing an order.
+    createOrderAccessToken("preflight", user.email);
     const order = await createOrder({
       ...body,
       email: user.email,
       userId: user.id,
-    } as CreateOrderInput);
+    } as CreateOrderInput, (task) => after(task));
 
     return NextResponse.json({
       id: order.id,
@@ -108,6 +112,13 @@ export async function POST(request: Request) {
       safeMessages.some((safeMessage) => message.startsWith(safeMessage)) ||
       message.endsWith(" is restocking") ||
       message.startsWith("Minimum order amount");
+
+    if (!isSafe) {
+      console.error("Checkout failed", {
+        name: error instanceof Error ? error.name : "UnknownError",
+        code: typeof error === "object" && error !== null && "code" in error ? String(error.code) : undefined,
+      });
+    }
 
     return NextResponse.json(
       {
