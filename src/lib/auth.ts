@@ -23,7 +23,6 @@ function secureEqual(left: string | undefined, right: string) {
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  trustHost: true,
   providers: [
     Credentials({
       credentials: {
