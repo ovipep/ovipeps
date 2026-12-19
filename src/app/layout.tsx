@@ -20,7 +20,7 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   icons: {
     icon: "/images/brand/icon-blue.png",
@@ -76,6 +76,25 @@ export const metadata: Metadata = {
   },
 };
 
+async function isCoralDomain() {
+  const host = (await headers()).get("host")?.split(":")[0].toLowerCase();
+  return host === "ovipeps.ch" || host === "www.ovipeps.ch";
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  if (!(await isCoralDomain())) return baseMetadata;
+  return {
+    ...baseMetadata,
+    metadataBase: new URL("https://ovipeps.ch"),
+    icons: {
+      icon: "/images/brand/icon-coral.svg",
+      shortcut: "/images/brand/icon-coral.svg",
+      apple: "/images/brand/icon-coral.svg",
+    },
+    openGraph: { ...baseMetadata.openGraph, url: "https://ovipeps.ch" },
+  };
+}
+
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -94,8 +113,7 @@ const organizationSchema = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const host = (await headers()).get("host")?.split(":")[0].toLowerCase();
-  const coral = host === "ovipeps.ch" || host === "www.ovipeps.ch";
+  const coral = await isCoralDomain();
   const [announcements, classroomDocuments] = await Promise.all([
     getAnnouncements(),
     getVisibleClassroomDocuments(),
