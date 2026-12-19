@@ -459,7 +459,10 @@ async function calculateDiscount(
   return { discountAmount, discountCode: discount.code, isGiftCard: discount.isGiftCard };
 }
 
-export async function createOrder(input: CreateOrderInput) {
+export async function createOrder(
+  input: CreateOrderInput,
+  deferNotifications?: (task: () => Promise<void>) => void
+) {
   if (!input.userId) {
     throw new Error("Sign in or create an account before placing an order.");
   }
@@ -781,35 +784,42 @@ export async function createOrder(input: CreateOrderInput) {
     }
 
     return created;
-  });
+  }, { maxWait: 10000, timeout: 20000 });
   const order = transactionResult;
 
-  try {
-    const { sendInventoryAlertsForVariants } = await import("@/lib/inventory");
-    await sendInventoryAlertsForVariants(orderItems.map((item) => item.variantId));
-  } catch (error) {
-    console.error("Inventory alert email failed", error);
-  }
+  const finishNotifications = async () => {
 
-  try {
-    if (affiliate) {
-      await attributeOrder(order.id, affiliate.code);
+    try {
+      const { sendInventoryAlertsForVariants } = await import("@/lib/inventory");
+      await sendInventoryAlertsForVariants(orderItems.map((item) => item.variantId));
+    } catch (error) {
+      console.error("Inventory alert email failed", error);
     }
-  } catch (error) {
-    // Attribution is secondary and must never turn a completed order into a
-    // checkout failure for the customer.
-    console.error("Order affiliate attribution failed", error);
-  }
 
-  try {
-    await sendOrderConfirmationEmail(order, {
-      customerName: input.shippingAddress.firstName,
-    });
-  } catch (error) {
-    // The order is valid even when the email provider is temporarily unavailable.
-    console.error("Order confirmation email failed", error);
-  }
+    try {
+      if (affiliate) {
+        await attributeOrder(order.id, affiliate.code);
+      }
+    } catch (error) {
+      // Attribution is secondary and must never turn a completed order into a
+      // checkout failure for the customer.
+      console.error("Order affiliate attribution failed", error);
+    }
 
+    try {
+      await sendOrderConfirmationEmail(order, {
+        customerName: input.shippingAddress.firstName,
+      });
+    } catch (error) {
+      // The order is valid even when the email provider is temporarily unavailable.
+      console.error("Order confirmation email failed", error);
+    }
+  };
+  if (deferNotifications) {
+    deferNotifications(finishNotifications);
+  } else {
+    await finishNotifications();
+  }
   return order;
 }
 
