@@ -33,10 +33,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if (!credentials?.email || !credentials?.password) return null;
 
         const email = String(credentials.email).trim().toLowerCase();
-        const user =
-          email === OWNER_EMAIL
-            ? await getOrMigrateOwnerAdmin()
-            : await db.user.findUnique({ where: { email } });
+        const matches = email === OWNER_EMAIL
+          ? []
+          : await db.user.findMany({ where: { email: { equals: email, mode: "insensitive" } }, take: 2 });
+        const user = email === OWNER_EMAIL
+          ? await getOrMigrateOwnerAdmin()
+          : matches.length === 1 ? matches[0] : null;
 
         if (!user?.passwordHash) return null;
 
