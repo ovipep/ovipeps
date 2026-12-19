@@ -48,8 +48,8 @@ const checkoutSchema = z.object({
   deliveryMethod: z.enum(["SHIPPING", "PICKUP"]),
   email: z.string().email("Enter a valid email address"),
   billingSameAsShipping: z.boolean(),
-  billingFirstName: z.string().trim().min(1, "Billing first name is required"),
-  billingLastName: z.string().trim().min(1, "Billing last name is required"),
+  billingFirstName: z.string().trim().optional(),
+  billingLastName: z.string().trim().optional(),
   billingAddress1: z.string().trim().optional(),
   billingAddress2: z.string().trim().optional(),
   billingCity: z.string().trim().optional(),
@@ -77,6 +77,8 @@ const checkoutSchema = z.object({
     if (!/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/.test(values.postalCode ?? "")) ctx.addIssue({ code: "custom", path: ["postalCode"], message: "Enter a valid Canadian postal code" });
   }
   if (!(values.deliveryMethod === "SHIPPING" && values.billingSameAsShipping)) {
+    if (!values.billingFirstName?.trim()) ctx.addIssue({ code: "custom", path: ["billingFirstName"], message: "Billing first name is required" });
+    if (!values.billingLastName?.trim()) ctx.addIssue({ code: "custom", path: ["billingLastName"], message: "Billing last name is required" });
     if (!values.billingAddress1?.trim()) ctx.addIssue({ code: "custom", path: ["billingAddress1"], message: "Billing street address is required" });
     if (!values.billingCity?.trim()) ctx.addIssue({ code: "custom", path: ["billingCity"], message: "Billing city is required" });
     if (!CANADIAN_PROVINCES.some((p) => p.value === values.billingProvince)) ctx.addIssue({ code: "custom", path: ["billingProvince"], message: "Select a billing province" });
@@ -159,7 +161,7 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
       province: shippingAddress?.province ?? "",
       postalCode: shippingAddress?.postalCode ?? "",
       phone: shippingAddress?.phone ?? "",
-      billingSameAsShipping: false,
+      billingSameAsShipping: true,
       billingFirstName: billingAddress?.firstName ?? firstName,
       billingLastName: billingAddress?.lastName ?? lastName,
       billingAddress1: billingAddress?.address1 ?? "",
@@ -487,7 +489,7 @@ export function CheckoutForm({ email, firstName, lastName, billingAddress, shipp
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(onSubmit, () => setSubmitError("Please check the highlighted fields and try again."))}
       className="grid gap-8 lg:grid-cols-5"
       noValidate
     >
