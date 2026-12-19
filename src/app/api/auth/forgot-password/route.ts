@@ -13,9 +13,24 @@ export async function POST(request: Request) {
     const matches = email === OWNER_EMAIL
       ? []
       : await db.user.findMany({ where: { email: { equals: email, mode: "insensitive" } }, take: 2 });
-    const user = email === OWNER_EMAIL
+    let user = email === OWNER_EMAIL
       ? await getOrMigrateOwnerAdmin()
       : matches.length === 1 ? matches[0] : null;
+    if (!user && matches.length === 0 && email !== OWNER_EMAIL) {
+      // Historical guest orders have no login. Create a dormant customer record
+      // and require an emailed, signed link to choose a password.
+      const guestOrder = await db.order.findFirst({
+        where: { userId: null, email: { equals: email, mode: "insensitive" } },
+        select: { id: true },
+      });
+      if (guestOrder) {
+        user = await db.user.upsert({
+          where: { email },
+          create: { email, role: "CUSTOMER" },
+          update: {},
+        });
+      }
+    }
     if (!user) {
       console.info("Password reset: account unavailable", { ambiguous: matches.length > 1 });
       return NextResponse.json({ success: true });
