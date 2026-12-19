@@ -328,3 +328,47 @@ body {
 .prose-ovipeps li { margin-bottom: 0.5rem; line-height: 1.75; }
 .prose-ovipeps a { color: var(--sky); text-decoration: underline; text-underline-offset: 2px; }
 .prose-ovipeps a:hover { color: var(--cyan); }
+
+/* The Swiss domain uses the same components with a coral palette. */
+html[data-site="coral"] {
+  --primary: #c83f30;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe6e0;
+  --secondary-foreground: #812c23;
+  --accent: #f25b46;
+  --accent-foreground: #ffffff;
+  --ring: #e65340;
+  --teal: #c74334;
+  --teal-light: #ff9b82;
+  --cyan: #f25b46;
+  --cyan-bright: #ff927a;
+  --sky: #ed5945;
+  --sky-bright: #ff7961;
+  --navy: #b83b2e;
+  --navy-deep: #76281f;
+  --electric: #fa654f;
+  --glow-blue: rgba(237, 89, 69, 0.4);
+  --glow-cyan: rgba(242, 91, 70, 0.35);
+  --glow-teal: rgba(255, 155, 130, 0.35);
+}
+html[data-site="coral"] body {
+  background: radial-gradient(circle at 10% 10%, rgba(237, 89, 69, 0.045), transparent 28rem), radial-gradient(circle at 90% 30%, rgba(242, 91, 70, 0.035), transparent 30rem), var(--background);
+}
+html[data-site="coral"] .gradient-hero {
+  background: linear-gradient(135deg, var(--navy-deep), var(--navy) 25%, var(--primary) 50%, var(--sky) 75%, var(--teal));
+  background-size: 300% 300%;
+}
+html[data-site="coral"] .gradient-text,
+html[data-site="coral"] .gradient-text-warm {
+  background: linear-gradient(135deg, var(--sky), var(--cyan-bright) 50%, var(--teal-light));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+html[data-site="coral"] .brand-mark-icon {
+  position: relative;
+  background: var(--sky);
+  mask: url("/images/brand/icon-blue-mark.svg") center / contain no-repeat;
+  -webkit-mask: url("/images/brand/icon-blue-mark.svg") center / contain no-repeat;
+}
+html[data-site="coral"] .brand-mark-icon img { visibility: hidden; }

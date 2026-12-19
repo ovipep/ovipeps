@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
@@ -19,7 +20,7 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   icons: {
     icon: "/images/brand/icon-blue.png",
@@ -75,6 +76,25 @@ export const metadata: Metadata = {
   },
 };
 
+async function isCoralDomain() {
+  const host = (await headers()).get("host")?.split(":")[0].toLowerCase();
+  return host === "ovipeps.ch" || host === "www.ovipeps.ch";
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  if (!(await isCoralDomain())) return baseMetadata;
+  return {
+    ...baseMetadata,
+    metadataBase: new URL("https://ovipeps.ch"),
+    icons: {
+      icon: "/images/brand/icon-coral.svg",
+      shortcut: "/images/brand/icon-coral.svg",
+      apple: "/images/brand/icon-coral.svg",
+    },
+    openGraph: { ...baseMetadata.openGraph, url: "https://ovipeps.ch" },
+  };
+}
+
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -93,13 +113,14 @@ const organizationSchema = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const coral = await isCoralDomain();
   const [announcements, classroomDocuments] = await Promise.all([
     getAnnouncements(),
     getVisibleClassroomDocuments(),
   ]);
 
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    <html lang="en" data-site={coral ? "coral" : "canada"} className={`${inter.variable} h-full antialiased`}>
       <head>
         <script
           type="application/ld+json"
