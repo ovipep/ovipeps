@@ -120,7 +120,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div
             role="region"
             aria-label="Holiday shipping notice"
-            className="relative z-50 bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-slate-900 sm:text-base"
+            className="relative z-50 border-b-2 border-yellow-600 bg-[#FFEA00] px-4 py-3 text-center text-sm font-bold text-black shadow-sm sm:text-base"
           >
             OVIpeps will hold all shipments from December 24, 2026 through January 3, 2027. All shipments will be sent out on January 4, 2027.
           </div>
