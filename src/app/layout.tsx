@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
@@ -93,13 +94,15 @@ const organizationSchema = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const host = (await headers()).get("host")?.split(":")[0].toLowerCase();
+  const coral = host === "ovipeps.ch" || host === "www.ovipeps.ch";
   const [announcements, classroomDocuments] = await Promise.all([
     getAnnouncements(),
     getVisibleClassroomDocuments(),
   ]);
 
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    <html lang="en" data-site={coral ? "coral" : "canada"} className={`${inter.variable} h-full antialiased`}>
       <head>
         <script
           type="application/ld+json"
