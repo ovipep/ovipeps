@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   try { email = JSON.parse(Buffer.from(parsed.data.token.split(".")[0], "base64url").toString()).email; } catch {}
   if (!email) return NextResponse.json({ error: "This reset link is invalid or expired" }, { status: 400 });
   const user = await db.user.findUnique({ where: { email } });
-  if (!user?.passwordHash || !verifyPasswordResetToken(parsed.data.token, user.passwordHash)) return NextResponse.json({ error: "This reset link is invalid or expired" }, { status: 400 });
+  if (!user || !verifyPasswordResetToken(parsed.data.token, user.passwordHash ?? "")) return NextResponse.json({ error: "This reset link is invalid or expired" }, { status: 400 });
   await db.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(parsed.data.password, 12) } });
   return NextResponse.json({ success: true });
 }
