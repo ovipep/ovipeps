@@ -96,6 +96,10 @@ export const PRODUCT_DOCUMENTS: Record<string, ProductDocument> = {
 };
 
 export const PRODUCT_COA_DOCUMENTS: Record<string, ProductCoaDocument> = {
+  "klow": {
+    label: "KLOW COA",
+    url: "/coas/klow-coa-2026-12-19.pdf",
+  },
   "5-amino-1mq": {
     label: "5-Amino-1MQ 50 mg COA",
     url: "/coas/5-amino-1mq-50mg-coa-2026-11-30.pdf",
