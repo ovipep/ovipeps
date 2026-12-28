@@ -99,7 +99,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   ]);
 
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    <html lang="en" data-site-variant={process.env.NEXT_PUBLIC_SITE_VARIANT ?? "ca"} className={`${inter.variable} h-full antialiased`}>
       <head>
         <script
           type="application/ld+json"
