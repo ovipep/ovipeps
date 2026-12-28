@@ -6,19 +6,6 @@ import {
   LayoutDashboard,
   ShoppingCart,
   Package,
-  Users,
-  FileCheck,
-  Megaphone,
-  Settings,
-  ClipboardList,
-  Banknote,
-  PackagePlus,
-  Mail,
-  BarChart3,
-  BookOpenCheck,
-  Bell,
-  MessagesSquare,
-  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/layout/brand-mark";
@@ -26,20 +13,7 @@ import { BrandMark } from "@/components/layout/brand-mark";
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
-  { href: "/admin/bulk-orders", label: "Bulk Order Requests", icon: PackagePlus },
-  { href: "/admin/support", label: "Customer Messages", icon: MessagesSquare },
-  { href: "/admin/emails", label: "Email Center", icon: Mail },
   { href: "/admin/products", label: "Products", icon: Package },
-  { href: "/admin/restock-subscriptions", label: "Restock Subscribers", icon: Bell },
-  { href: "/admin/reports", label: "Sales Reports", icon: BarChart3 },
-  { href: "/admin/ledger", label: "Business Ledger", icon: BookOpenCheck },
-  { href: "/admin/affiliates", label: "Affiliates", icon: Users },
-  { href: "/admin/affiliates/applications", label: "Applications", icon: ClipboardList },
-  { href: "/admin/affiliates/payouts", label: "Payouts", icon: Banknote },
-  { href: "/admin/coas", label: "COAs", icon: FileCheck },
-  { href: "/admin/classroom", label: "Classroom", icon: BookOpen },
-  { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 export function AdminSidebar() {
